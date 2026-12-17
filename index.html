@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Breakproof demo: time-boxed testing of vibe-coded apps and AI agents by people on real phones, accounts, and languages. Demo examples show a recording, a rerunnable test, and a draft fix PR for a verified failure.">
+<title>Breakproof (demo): we break your app before your users do</title>
+<style>
+/* Tokens adapted from the apple-design skill stylesheet (assets/apple-style.css).
+   Values are skill suggestions unless noted in README.md. Accent changed only
+   where a text pair needed 4.5:1. */
+:root{
+  color-scheme: light dark;
+  --bg:#ffffff; --bg-2:#f2f2f7; --bg-grouped:#f2f2f7; --bg-cell:#ffffff;
+  --label:#000000; --label-2:rgba(60,60,67,.76); --label-3:rgba(60,60,67,.62);
+  --placeholder:rgba(60,60,67,.76); --separator:rgba(60,60,67,.38);
+  --fill-2:rgba(120,120,128,.12); --fill-3:rgba(120,120,128,.2);
+  --accent:#007aff; --accent-fill:#0071ec; --accent-text:#0062ce;
+  --green-text:#137333; --green-fill:#e6f4ea;
+  --orange-text:#8a4b00; --orange-fill:#fef3e2;
+  --red-text:#b3261e; --red-fill:#fce8e6;
+  --glass-bg:rgba(255,255,255,.75); --glass-border:rgba(60,60,67,.18); --glass-highlight:rgba(255,255,255,.7);
+  --radius-sm:10px; --radius-md:14px; --radius-panel:16px; --radius-pill:999px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --text-body:1.0625rem; --text-headline:1.0625rem; --text-callout:1rem; --text-subhead:.9375rem; --text-footnote:.8125rem; --text-caption:.75rem;
+  --ease:cubic-bezier(.32,.72,0,1); --dur:.3s;
+  --wrap:1120px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --bg-2:#1c1c1e; --bg-grouped:#000000; --bg-cell:#1c1c1e;
+    --label:#ffffff; --label-2:rgba(235,235,245,.6); --label-3:rgba(235,235,245,.55);
+    --placeholder:rgba(235,235,245,.6); --separator:rgba(84,84,88,.6);
+    --fill-2:rgba(120,120,128,.20); --fill-3:rgba(120,120,128,.36);
+    --accent:#0a84ff; --accent-fill:#0974df; --accent-text:#3f9eff;
+    --green-text:#7ee2a0; --green-fill:#14351f;
+    --orange-text:#ffc38a; --orange-fill:#3d2a10;
+    --red-text:#ffb4ab; --red-fill:#3d1714;
+    --glass-bg:rgba(30,30,32,.72); --glass-border:rgba(255,255,255,.12); --glass-highlight:rgba(255,255,255,.12);
+  }
+}
+@media (prefers-contrast: more){
+  :root:not([data-theme="dark"]){ --label-2:rgba(60,60,67,.82); --label-3:rgba(60,60,67,.72); --separator:rgba(60,60,67,.7); }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --label-2:rgba(235,235,245,.82); --label-3:rgba(235,235,245,.7); --separator:rgba(235,235,245,.5); }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; font-size:100%; scroll-behavior:smooth}
+body{margin:0; font-family:var(--font); font-size:var(--text-body); line-height:1.5; color:var(--label); background:var(--bg-grouped); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility}
+::selection{background:var(--accent-fill); color:#fff}
+a{color:var(--accent-text)}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:6px}
+.visually-hidden{position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+.skip-link{position:absolute; left:16px; top:-60px; z-index:60; min-height:44px; display:inline-flex; align-items:center; padding:0 16px; border-radius:var(--radius-md); background:var(--accent-fill); color:#fff; font-weight:600; text-decoration:none; transition:top var(--dur) var(--ease)}
+.skip-link:focus{top:12px}
+.wrap{width:min(var(--wrap),100% - 32px); margin-inline:auto}
+main{padding-bottom:104px}
+/* Floating toolbar: the only glass element. Content stays on solid surfaces. */
+.toolbar{position:sticky; top:calc(env(safe-area-inset-top) + 10px); z-index:40; margin-top:calc(env(safe-area-inset-top) + 10px)}
+.toolbar-inner{display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:56px; padding:6px 8px 6px 16px; border-radius:var(--radius-panel);
+  background:var(--glass-bg); -webkit-backdrop-filter:blur(24px) saturate(180%); backdrop-filter:blur(24px) saturate(180%);
+  border:.5px solid var(--glass-border); box-shadow:inset 0 1px 0 var(--glass-highlight), 0 1px 2px rgba(0,0,0,.06)}
+@media (prefers-reduced-transparency: reduce){ .toolbar-inner{background:var(--bg-cell); -webkit-backdrop-filter:none; backdrop-filter:none} }
+.brand{display:inline-flex; align-items:center; gap:10px; min-height:44px; color:var(--label); text-decoration:none; font-weight:700; letter-spacing:-.02em}
+.brand-mark{width:28px; height:28px; flex:none}
+.brand small{color:var(--label-2); font-weight:600; font-size:var(--text-caption); letter-spacing:.02em}
+.nav{display:flex; align-items:center; gap:4px}
+.nav a{display:inline-flex; align-items:center; min-height:44px; padding:0 12px; border-radius:var(--radius-sm); color:var(--label); text-decoration:none; font-size:var(--text-subhead); font-weight:500}
+.nav a:hover{background:var(--fill-2)}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 20px; border:0; border-radius:var(--radius-md); font:600 var(--text-headline,1.0625rem)/1 var(--font); cursor:pointer; text-decoration:none; transition:transform .15s ease-out, opacity .15s ease-out}
+.btn:active{transform:scale(.97); opacity:.85}
+.btn--prominent{background:var(--accent-fill); color:#fff}
+.btn--tinted{background:var(--fill-2); color:var(--accent-text)}
+.btn--plain{background:none; color:var(--accent-text); font-weight:500; padding-inline:8px}
+.btn[disabled]{opacity:.45; cursor:not-allowed}
+.hero{padding:56px 0 40px}
+.hero-grid{display:grid; gap:32px; align-items:start}
+h1,h2,h3{letter-spacing:-.025em; text-wrap:balance}
+h1{font-size:clamp(2.25rem,5vw,3.75rem); line-height:1.05; font-weight:700; margin:0 0 16px; max-width:16ch}
+h2{font-size:clamp(1.75rem,3vw,2.25rem); line-height:1.15; font-weight:700; margin:0 0 12px}
+h3{font-size:1.25rem; line-height:1.25; font-weight:700; margin:0 0 8px}
+.lede{font-size:1.1875rem; line-height:1.5; color:var(--label-2); max-width:62ch; margin:0 0 24px}
+.hero-actions{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+.hero-note{font-size:var(--text-footnote); color:var(--label-2); margin:14px 0 0; max-width:56ch}
+/* Signature element: the dispatch board. Monospace is used only for log data. */
+.panel{background:var(--bg-cell); border:1px solid var(--separator); border-radius:var(--radius-panel); padding:20px}
+.panel-head{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:8px}
+.panel-head p{margin:0; color:var(--label-2); font-size:var(--text-subhead)}
+.log-list{list-style:none; margin:0; padding:0}
+.log-row{display:grid; grid-template-columns:52px 1fr auto; gap:12px; padding:12px 0; border-top:.5px solid var(--separator); align-items:baseline}
+.log-row:first-child{border-top:0}
+.log-time{font-family:var(--font-mono); font-size:var(--text-caption); color:var(--label-2); font-variant-numeric:tabular-nums}
+.log-main strong{display:block; font-size:var(--text-subhead); line-height:1.35}
+.log-main span{color:var(--label-2); font-size:var(--text-footnote); line-height:1.4}
+.status{display:inline-flex; align-items:center; gap:6px; min-height:28px; padding:3px 10px; border-radius:var(--radius-pill); font-size:var(--text-caption); font-weight:700; white-space:nowrap}
+.status svg{width:14px; height:14px; flex:none}
+.status--fix{background:var(--red-fill); color:var(--red-text)}
+.status--recorded{background:var(--orange-fill); color:var(--orange-text)}
+.status--verified{background:var(--green-fill); color:var(--green-text)}
+@keyframes row-in{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+.log-row.is-new{animation:row-in .35s var(--ease)}
+.icon-btn{display:inline-flex; align-items:center; gap:6px; min-width:44px; min-height:44px; padding:0 12px; border:0; border-radius:var(--radius-sm); background:var(--fill-2); color:var(--accent-text); font:600 var(--text-subhead)/1 var(--font); cursor:pointer; flex:none}
+.section{padding:40px 0}
+.section-head{max-width:68ch; margin-bottom:24px}
+.section-head p{color:var(--label-2); margin:0}
+/* Grouped list pattern for services (Apple lists-and-tables style). */
+.list-section-header{padding:0 8px 8px; font-size:var(--text-footnote); color:var(--label-2); text-transform:uppercase; letter-spacing:.01em}
+.service-list{background:var(--bg-cell); border:1px solid var(--separator); border-radius:var(--radius-panel); overflow:hidden; margin:0}
+.service-list > div + div{border-top:.5px solid var(--separator)}
+details.service summary{display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:56px; padding:14px 20px; cursor:pointer; list-style:none; font-weight:600}
+details.service summary::-webkit-details-marker{display:none}
+details.service summary:focus-visible{outline-offset:-3px}
+.sum-meta{display:flex; align-items:center; gap:12px; flex:none}
+.price{font-weight:700; color:var(--accent-text); font-variant-numeric:tabular-nums}
+.chev{width:18px; height:18px; color:var(--label-3); transition:transform var(--dur) var(--ease); flex:none}
+details.service[open] .chev{transform:rotate(90deg)}
+.service-body{padding:0 20px 20px; display:grid; gap:16px}
+.service-body p{margin:0; color:var(--label-2); max-width:70ch}
+.service-cols{display:grid; gap:16px}
+.service-cols h3{margin:0 0 6px; font-size:var(--text-subhead); font-weight:700}
+.service-cols ul{margin:0; padding-left:20px; color:var(--label-2)}
+.service-cols li::marker{color:var(--accent-text)}
+.meta-facts{display:flex; flex-wrap:wrap; gap:8px}
+.meta-fact{display:inline-flex; align-items:center; min-height:32px; padding:4px 12px; border-radius:var(--radius-pill); background:var(--fill-2); font-size:var(--text-footnote); font-weight:600}
+.steps{display:grid; gap:16px; margin:0; padding:0; list-style:none; counter-reset:step}
+.steps li{background:var(--bg-cell); border:1px solid var(--separator); border-radius:var(--radius-panel); padding:20px}
+.steps li::before{counter-increment:step; content:counter(step); display:grid; place-items:center; width:32px; height:32px; margin-bottom:12px; border-radius:50%; background:var(--accent-fill); color:#fff; font-weight:700; font-variant-numeric:tabular-nums}
+.steps p{margin:0; color:var(--label-2)}
+/* Segmented control */
+.segmented{display:inline-flex; flex-wrap:wrap; gap:2px; padding:2px; border-radius:12px; background:var(--fill-2); max-width:100%}
+.segmented button{min-height:44px; min-width:44px; padding:0 16px; border:0; border-radius:10px; background:none; color:var(--label); font:500 var(--text-subhead)/1 var(--font); cursor:pointer}
+.segmented button[aria-selected="true"]{background:var(--bg-cell); font-weight:700; box-shadow:0 1px 2px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.06)}
+.sample-panel{margin-top:16px}
+.sample-panel[hidden]{display:none}
+.table-scroll{overflow-x:auto; border:1px solid var(--separator); border-radius:var(--radius-panel); background:var(--bg-cell)}
+.table-scroll:focus-visible{outline-offset:-3px}
+table{border-collapse:collapse; width:100%; min-width:640px; font-size:var(--text-subhead)}
+caption{text-align:left; padding:16px 20px 0; color:var(--label-2); font-size:var(--text-footnote)}
+th,td{text-align:left; padding:12px 16px; vertical-align:top; border-top:.5px solid var(--separator)}
+thead th{border-top:0; font-size:var(--text-footnote); text-transform:uppercase; letter-spacing:.02em; color:var(--label-2)}
+tbody th{font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+td p{margin:0; color:var(--label-2)}
+.sev{display:inline-flex; align-items:center; gap:6px; min-height:28px; padding:3px 10px; border-radius:var(--radius-pill); font-size:var(--text-caption); font-weight:700; white-space:nowrap}
+.sev--critical{background:var(--red-fill); color:var(--red-text)}
+.sev--high{background:var(--orange-fill); color:var(--orange-text)}
+.sev--verified{background:var(--green-fill); color:var(--green-text)}
+.sample-note{font-size:var(--text-footnote); color:var(--label-2); margin:12px 0 0}
+/* Estimator */
+.estimator{display:grid; gap:20px}
+.field-group{border:0; margin:0; padding:0}
+.field-group legend,.field-label{display:block; font-size:var(--text-subhead); font-weight:700; margin-bottom:8px}
+.select,.field{width:100%; min-height:48px; padding:10px 14px; border:1px solid transparent; border-radius:var(--radius-md); background:var(--fill-2); color:var(--label); font:400 var(--text-body)/1.3 var(--font)}
+.select:focus,.field:focus{outline:2px solid var(--accent); outline-offset:0; background:var(--bg-cell)}
+textarea.field{min-height:96px; resize:vertical}
+.field::placeholder{color:var(--placeholder)}
+.field[aria-invalid="true"]{border-color:var(--red-text); outline-color:var(--red-text)}
+.field-error{display:none; color:var(--red-text); font-size:var(--text-footnote); font-weight:600; margin:6px 0 0}
+.field-error.is-visible{display:block}
+.estimate-out{background:var(--bg-2); border:1px solid var(--separator); border-radius:var(--radius-panel); padding:20px}
+.estimate-out .amount{font-size:clamp(1.75rem,4vw,2.5rem); font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; margin:4px 0}
+.estimate-out p{color:var(--label-2); margin:0 0 8px}
+.form-grid{display:grid; gap:16px}
+.success-panel{border:1px solid var(--separator); border-radius:var(--radius-panel); background:var(--green-fill); color:var(--label); padding:20px; margin-top:20px}
+.success-panel[hidden]{display:none}
+.success-panel pre{white-space:pre-wrap; font-family:var(--font); font-size:var(--text-subhead); background:var(--bg-cell); border:1px solid var(--separator); border-radius:var(--radius-md); padding:16px; margin:16px 0}
+footer{border-top:.5px solid var(--separator); padding:32px 0 48px; color:var(--label-2); font-size:var(--text-footnote)}
+footer .wrap{display:grid; gap:8px}
+footer p{margin:0; max-width:72ch}
+/* Bottom tab bar on narrow layouts, per web-build guidance. */
+.tabbar{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 8px); transform:translateX(-50%); z-index:40; display:none; gap:2px; padding:6px; border-radius:28px; width:min(94vw,430px); justify-content:space-around;
+  background:var(--glass-bg); -webkit-backdrop-filter:blur(24px) saturate(180%); backdrop-filter:blur(24px) saturate(180%); border:.5px solid var(--glass-border); box-shadow:inset 0 1px 0 var(--glass-highlight), 0 1px 2px rgba(0,0,0,.06)}
+@media (prefers-reduced-transparency: reduce){ .tabbar{background:var(--bg-cell); -webkit-backdrop-filter:none; backdrop-filter:none} }
+.tab{flex:1; min-height:48px; min-width:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:0; border-radius:var(--radius-md); background:none; color:var(--label-2); font:600 var(--text-caption)/1 var(--font); text-decoration:none}
+.tab svg{width:22px; height:22px}
+.tab:active{color:var(--accent-text)}
+@media (max-width:899px){
+  .tabbar{display:flex}
+  .nav a:not(.nav-cta){display:none}
+  .brand small{display:none}
+  h1{max-width:none}
+}
+@media (min-width:900px){
+  .hero-grid{grid-template-columns:1.05fr .95fr; gap:40px}
+  .service-cols{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .estimator{grid-template-columns:1.1fr .9fr}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .field-full{grid-column:1 / -1}
+  main{padding-bottom:0}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important}
+  html{scroll-behavior:auto}
+}
+
+/* Review fixes: anchor offset, mobile stacking, flattened nested panels. */
+section[id]{scroll-margin-top:88px}
+.steps{align-items:start}
+.segmented{padding:4px; gap:4px}
+.estimate-out{background:transparent; border:0; padding:0}
+.success-panel pre{background:transparent; border:0; padding:0}
+.panel-head h2{font-size:1.25rem; line-height:1.25; margin:0 0 8px}
+.table-note{color:var(--label-2); font-size:var(--text-footnote); margin:16px 0 8px}
+@media (max-width:619px){
+  .log-row{grid-template-columns:44px 1fr}
+  .log-row .status{grid-column:2; justify-self:start}
+  .segmented{flex-wrap:nowrap; overflow-x:auto; max-width:100%}
+  .segmented button{flex:none; white-space:nowrap}
+}
+@media (max-width:899px){
+  footer{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+}
+@media (max-width:399px){
+  .toolbar-inner{gap:8px; padding-left:12px}
+  .brand{gap:8px}
+  .nav .btn{padding:0 12px; font-size:var(--text-footnote)}
+}
+
+html{scroll-padding-top:88px}
+.select,.field{border:1px solid var(--label-2)}
+#main:focus, section[id]:focus, #top:focus{outline:none}
+h3[tabindex="-1"]:focus{outline:3px solid var(--accent); outline-offset:2px}
+@media (forced-colors: active){
+  .select,.field{border:1px solid ButtonText}
+  .segmented button[aria-selected="true"]{outline:2px solid Highlight; outline-offset:-2px}
+  .status,.sev{border:1px solid CanvasText}
+}
+/* Motion: hero entrance, scroll reveals, feedback transitions.
+   Animated entrances are gated on no-preference; the reduce block above
+   neutralizes every duration and the JS reveal never arms under reduce. */
+:root{--ease-out-expo:cubic-bezier(.16,1,.3,1); --ease-out-quint:cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion: no-preference){
+  @keyframes rise-in{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+  @keyframes panel-in{from{opacity:.35} to{opacity:1}}
+  @keyframes amount-pulse{from{opacity:.3} to{opacity:1}}
+  @keyframes error-in{from{opacity:0; transform:translateY(-2px)} to{opacity:1; transform:none}}
+  .hero-grid > div:first-child > *{animation:rise-in .45s var(--ease-out-expo) backwards}
+  .hero-grid > div:first-child > *:nth-child(2){animation-delay:.05s}
+  .hero-grid > div:first-child > *:nth-child(3){animation-delay:.1s}
+  .hero-grid > div:first-child > *:nth-child(4){animation-delay:.15s}
+  .hero-grid > div:first-child > *:nth-child(5){animation-delay:.2s}
+  .hero-grid > aside{animation:rise-in .45s var(--ease-out-expo) .12s backwards}
+  .js-reveal{opacity:0; transform:translateY(14px); transition:opacity .4s var(--ease-out-quint), transform .4s var(--ease-out-quint)}
+  .js-reveal.is-visible{opacity:1; transform:none}
+  .js-reveal:focus-within{opacity:1; transform:none; transition-duration:.12s; transition-delay:0s}
+  .steps li.js-reveal:nth-child(2){transition-delay:.08s}
+  .steps li.js-reveal:nth-child(3){transition-delay:.16s}
+  .sample-panel:not([hidden]){animation:panel-in .25s var(--ease-out-quint)}
+  .success-panel:not([hidden]){animation:panel-in .3s var(--ease-out-quint)}
+  #est-amount.is-updated{animation:amount-pulse .22s var(--ease-out-quint)}
+  .field-error.is-visible{animation:error-in .18s var(--ease-out-quint)}
+}
+.segmented button{transition:background-color .18s var(--ease-out-quint), color .18s var(--ease-out-quint), box-shadow .18s var(--ease-out-quint)}
+.nav a{transition:background-color .15s ease-out}
+.tab{transition:color .15s ease-out, background-color .15s ease-out}
+.icon-btn{transition:background-color .15s ease-out, transform .15s ease-out}
+.icon-btn:active{transform:scale(.97)}
+.select,.field{transition:border-color .15s ease-out, background-color .15s ease-out}
+details.service summary{transition:background-color .15s ease-out}
+@media (hover:hover){
+  details.service summary:hover{background:var(--fill-2)}
+  .segmented button:not([aria-selected="true"]):hover{background:var(--fill-3)}
+}
+.toolbar-inner.is-scrolled{box-shadow:inset 0 1px 0 var(--glass-highlight), 0 4px 14px rgba(0,0,0,.12)}
+@media print{
+  .js-reveal{opacity:1; transform:none}
+}
+.hero-tagline{font-size:1.1875rem; line-height:1.4; font-weight:700; color:var(--label); margin:-12px 0 24px}
+.legal-tag{color:var(--label-2); font-size:.8125rem; font-weight:600}
+.wt-frame{margin:0;border:1px solid var(--separator);border-radius:16px;overflow:hidden;background:var(--bg-cell)}
+.wt-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--separator);background:var(--bg-grouped)}
+.wt-dot{width:10px;height:10px;border-radius:50%;background:var(--fill-3);flex:none}
+.wt-bar-title{font-size:.8125rem;color:var(--label-2);margin-inline-start:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wt-live{margin-inline-start:auto;font-size:.6875rem;font-weight:700;letter-spacing:.06em;color:var(--label-2);border:1px solid var(--separator);border-radius:999px;padding:3px 8px;flex:none}
+.wt-body{display:grid;grid-template-columns:1fr 1fr}
+.wt-screen{position:relative;padding:20px;border-inline-end:1px solid var(--separator);min-height:214px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.wt-row{display:flex;align-items:center;gap:12px}
+.wt-skel{display:block;height:12px;border-radius:6px;background:var(--fill-2);flex:1}
+.wt-skel-wide{flex:1.6}
+.wt-skel-short{flex:.6}
+.wt-price{font-weight:700;color:var(--label);font-variant-numeric:tabular-nums}
+.wt-checkout{align-self:flex-start;background:var(--accent-fill);color:#fff;font-weight:600;border-radius:10px;padding:10px 18px}
+.wt-alert{margin:0;border:1px solid var(--separator);border-radius:10px;padding:10px 12px;font-size:.875rem;background:var(--bg-grouped);color:var(--label)}
+.wt-cursor{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--accent-fill);border:2px solid var(--bg-cell);top:16%;inset-inline-start:10%;pointer-events:none}
+.wt-side{padding:20px}
+.wt-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.wt-steps li{border:1px solid var(--separator);border-radius:10px;padding:10px 12px;color:var(--label-2);background:var(--bg-cell)}
+.wt-steps li.is-active{color:var(--label);border-color:var(--label-2)}
+.wt-steps li.is-done{color:var(--label)}
+.wt-caption{margin:14px 0 0;color:var(--label-2);font-size:.9375rem;min-height:3.2em}
+.wt-controls{display:flex;align-items:center;gap:14px;padding:12px 14px;border-top:1px solid var(--separator);background:var(--bg-grouped)}
+.wt-toggle{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--separator);background:var(--bg-cell);color:var(--label);font-weight:600;cursor:pointer;flex:none}
+.wt-progress{flex:1;height:6px;border-radius:3px;background:var(--fill-2);overflow:hidden}
+.wt-progress span{display:block;height:100%;width:100%;background:var(--accent-fill);transform:scaleX(0);transform-origin:left center}
+.wt-runtime{font-size:.8125rem;color:var(--label-2);flex:none}
+.wt-note{padding:12px 14px;border-top:1px solid var(--separator);color:var(--label-2);font-size:.875rem;background:var(--bg-cell)}
+@media (max-width:720px){.wt-body{grid-template-columns:1fr}.wt-screen{border-inline-end:none;border-bottom:1px solid var(--separator)}}
+@media (prefers-reduced-motion: no-preference){.wt-frame.is-playing .wt-cursor{animation:wt-cursor-move 11s linear infinite}
+@keyframes wt-cursor-move{0%{transform:translate(0,0)}20%{transform:translate(120px,24px)}40%{transform:translate(36px,62px)}60%{transform:translate(140px,88px)}80%{transform:translate(64px,118px)}100%{transform:translate(0,0)}}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="toolbar">
+  <div class="wrap toolbar-inner">
+    <a class="brand" href="#top" aria-label="Breakproof demo, home">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="1" y="1" width="26" height="26" rx="7" fill="var(--accent-fill)"/><circle cx="14" cy="14" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="14" cy="14" r="2" fill="#fff"/></svg>
+      Breakproof <small>DEMO</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#services">Services</a>
+      <a href="#sample">Sample</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#contributors">Contributors</a>
+      <a class="btn btn--prominent nav-cta" href="#pilot" style="color:#fff">Pilot demo</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<div class="wrap" id="top" tabindex="-1">
+
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-grid">
+      <div>
+        <h1 id="hero-heading">We break your app before your users do.</h1>
+        <p class="lede">Breakproofing is a 48-hour test: current-generation AI tools handle the scanning and drafting at machine speed, subject to human verification, while real people swarm your staging build from real phones, accounts, and languages. <span class="legal-tag">Terms and Conditions apply.</span> Every verified failure returns with a recording, a rerunnable test, and a draft fix PR. <span class="legal-tag">Terms and Conditions apply.</span></p>
+        <p class="hero-tagline">Swarm of Agents? No! Let's swarm Real People into Solving Problems</p>
+        <div class="hero-actions">
+          <a class="btn btn--prominent" href="#pilot">Try the free-check demo</a>
+          <a class="btn btn--plain" href="#sample">See a sample finding</a>
+        </div>
+        <p class="hero-note">Built for apps made with Lovable, Bolt, Cursor, and Replit, and for AI agents that need to work past the demo. Those names are trademarks of their respective owners; references describe compatibility only, with no endorsement or affiliation implied. Third-party names are mentioned descriptively only. Pilot prices below come from the strategy memo. See the <a href="terms.html">demo terms</a>. Testing is time-boxed and sample-based: it cannot guarantee detection of every defect, and a draft fix PR is a proposal for your review, not a guarantee that it is safe to merge. Sample rows are marked as samples.</p>
+      </div>
+
+      <aside class="panel" aria-labelledby="dispatch-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="dispatch-heading">Dispatch board</h2>
+            <p>Illustrative example. Sample log. This is the format a pilot produces, shown before any client data exists.</p>
+          </div>
+          <button class="icon-btn" id="log-toggle" type="button">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="3.5" height="11" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3.5" height="11" rx="1" fill="currentColor"/></svg>
+            <span id="log-toggle-label">Pause</span>
+          </button>
+        </div>
+        <ul class="log-list" id="log-list" role="list">
+          <li class="log-row">
+            <span class="log-time">09:41</span>
+            <span class="log-main"><strong>Rome, Android: checkout currency</strong><span>EUR expected. USD shown at payment.</span></span>
+            <span class="status status--fix"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2 15 14H1Z" stroke-linejoin="round"/><path d="M8 6.5v3.2M8 12v.2" stroke-linecap="round"/></svg>Needs fix</span>
+          </li>
+          <li class="log-row">
+            <span class="log-time">09:43</span>
+            <span class="log-main"><strong>Berlin, iPhone: AI search prompt</strong><span>Your brand is not named. A competitor is.</span></span>
+            <span class="status status--recorded"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M8 4.5v4M8 11.2v.2" stroke-linecap="round"/></svg>Recorded</span>
+          </li>
+          <li class="log-row">
+            <span class="log-time">09:47</span>
+            <span class="log-main"><strong>São Paulo, real account: agent prompt injection</strong><span>Instructions hidden in a support ticket. Agent stayed in scope.</span></span>
+            <span class="status status--verified"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5 6.5 12 13 4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>
+          </li>
+          <li class="log-row">
+            <span class="log-time">09:52</span>
+            <span class="log-main"><strong>Repo scan: public database access</strong><span>Orders table readable with the public key. Policy is too broad.</span></span>
+            <span class="status status--fix"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2 15 14H1Z" stroke-linejoin="round"/><path d="M8 6.5v3.2M8 12v.2" stroke-linecap="round"/></svg>Needs fix</span>
+          </li>
+        </ul>
+        <p class="sample-note">Each row ships with a screenshot or recording, the steps to reproduce it, and the expected result. A person verifies the row before it counts.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="services" tabindex="-1" aria-labelledby="services-heading">
+    <div class="section-head">
+      <h2 id="services-heading">Four ways to start</h2>
+      <p>Each pilot is planned to end with an artifact for your review: draft fix pull requests, a test dataset, validity-checked distribution reporting, or a monthly report with fixes listed for review. Prices are the ranges from the strategy memo.</p>
+    </div>
+    <div class="service-list">
+
+      <div>
+        <details class="service" open>
+          <summary><span>Pre-launch audit and fix pack</span><span class="sum-meta"><span class="price">$499 to $1,499</span> <span class="legal-tag">Terms and Conditions apply.</span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="service-body">
+            <p>For founders launching an app built with AI tools. The common failures are public database policies, broken login flows, leaked API keys, payment webhook bugs, and mobile screens that break at small widths. Automated checks miss many of these because a person has to try the wrong thing on purpose.</p>
+            <div class="service-cols">
+              <div><h3>You receive</h3><ul><li>Video walkthrough of bugs found in the agreed scope</li><li>Pull request with draft fixes, ready for your review <span class="legal-tag">Terms and Conditions apply.</span></li><li>Repo, database, and auth checks</li><li>Automated tests for verified failures found</li></ul></div>
+              <div><h3>How people work on it</h3><ul><li>Software scans the repo and database rules first</li><li>People try to break staging: double payments, account takeover paths, odd inputs</li><li>Every claim is reproduced before it enters the report</li></ul></div>
+            </div>
+            <div class="meta-facts"><span class="meta-fact">48 hours</span> <span class="legal-tag">Terms and Conditions apply.</span><span class="meta-fact">One-off pack</span><span class="meta-fact">Best first pilot if you launch this month</span></div>
+            <p><a href="#pilot" data-service-link="audit" aria-label="Preview the pre-launch audit and fix pack pilot">Preview this pilot</a></p>
+          </div>
+        </details>
+      </div>
+
+      <div>
+        <details class="service">
+          <summary><span>Agent stress-test sprint</span><span class="sum-meta"><span class="price">$1,000 to $2,500</span> <span class="legal-tag">Terms and Conditions apply.</span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="service-body">
+            <p>For support, sales, and browser agents moving from demo to production. Failures sound small in a demo: a hallucinated price, a prompt injection inside a ticket, a tool called fourteen times in a loop. Each one breaks trust in production.</p>
+            <div class="service-cols">
+              <div><h3>You receive</h3><ul><li>Failure report with expected answers logged by people</li><li>CI/CD evaluation dataset you can rerun on agreed updates within the scope</li><li>30 to 50 structured test variations per unique verified failure mode found <span class="legal-tag">Terms and Conditions apply.</span></li></ul></div>
+              <div><h3>How people work on it</h3><ul><li>People spend 48 hours trying to jailbreak, confuse, and loop the agent <span class="legal-tag">Terms and Conditions apply.</span></li><li>Software multiplies each verified failure into repeatable tests</li></ul></div>
+            </div>
+            <div class="meta-facts"><span class="meta-fact">48-hour sprint</span><span class="meta-fact">Or monthly retainer (term agreed in writing)</span><span class="meta-fact">Best first pilot if the agent is near launch</span></div>
+            <p><a href="#pilot" data-service-link="agent" aria-label="Preview the agent stress-test sprint pilot">Preview this pilot</a></p>
+          </div>
+        </details>
+      </div>
+
+      <div>
+        <details class="service">
+          <summary><span>Localized distribution pilot</span><span class="sum-meta"><span class="price">$1,000 to $2,000 pilot</span> <span class="legal-tag">Terms and Conditions apply.</span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="service-body">
+            <p>For SaaS and AI tools that sell outside the US market. Reposted clips get throttled, and generic US content often underperforms in Europe, Latin America, or Asia. Tech and AI tools pay more for distribution that works in a specific place. <span class="legal-tag">Terms and Conditions apply.</span></p>
+            <div class="service-cols">
+              <div><h3>You receive</h3><ul><li>Localized hooks, scripts, and translations per country</li><li>Short recordings made by real people on real accounts</li><li>Validity-checked views, clicks, and signups in a simple dashboard <span class="legal-tag">Terms and Conditions apply.</span></li></ul></div>
+              <div><h3>How people work on it</h3><ul><li>Software drafts the localized concepts</li><li>People add a few seconds of real screen recording or presence, then publish under the agreed campaign rules, with paid promotion and other material connections disclosed as required by platform rules and applicable advertising law</li></ul></div>
+            </div>
+            <div class="meta-facts"><span class="meta-fact">Pilot campaign</span><span class="meta-fact">Dates agreed on the call</span><span class="meta-fact">Best first pilot if signups are the blocker</span></div>
+            <p><a href="#pilot" data-service-link="distribution" aria-label="Preview the localized distribution pilot">Preview this pilot</a></p>
+          </div>
+        </details>
+      </div>
+
+      <div>
+        <details class="service">
+          <summary><span>Real-device GEO and funnel audit</span><span class="sum-meta"><span class="price">$500 to $1,500 / mo</span> <span class="legal-tag">Terms and Conditions apply.</span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+          <div class="service-body">
+            <p>For e-commerce brands and agencies selling in several countries. Datacenter scrapers can be blocked, and they may not see what a person sees on a phone in Rome, Berlin, or São Paulo. Currency errors, dead promo codes, and checkout glitches stay hidden. <span class="legal-tag">Terms and Conditions apply.</span></p>
+            <div class="service-cols">
+              <div><h3>You receive</h3><ul><li>Monthly executive report with competitor benchmarks <span class="legal-tag">Terms and Conditions apply.</span></li><li>Checks of up to 10 agreed commercial prompts in AI tools</li><li>Mobile checkout tests in the agreed target countries, with fixes listed for review</li></ul></div>
+              <div><h3>How people work on it</h3><ul><li>People run two-minute checks on their own devices</li><li>Software compiles screenshots and answers into one report</li></ul></div>
+            </div>
+            <div class="meta-facts"><span class="meta-fact">Monthly service (term agreed in writing)</span><span class="meta-fact">Per brand</span><span class="meta-fact">Best first pilot if you sell internationally</span></div>
+            <p><a href="#pilot" data-service-link="geo" aria-label="Preview the real-device GEO and funnel audit pilot">Preview this pilot</a></p>
+          </div>
+        </details>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-heading">
+    <div class="section-head">
+      <h2 id="how-heading">How a pilot runs</h2>
+      <p>One path for every service. The pilot was chosen so nobody builds a platform before a customer pays.</p>
+    </div>
+    <ol class="steps" role="list">
+      <li><h3>You give access</h3><p>Staging app, repo, or agent access, plus the countries and devices that matter. A free 10-minute check runs first, on systems you own or are authorised to test (never send secrets): we look for up to two real issues to discuss, and none may be found. <span class="legal-tag">Terms and Conditions apply.</span></p></li>
+      <li><h3>People try to break it</h3><p>Testers work from real devices and accounts. Software scans code and rules, then turns a verified failure into a test, a variation set, or a draft fix, within the agreed scope.</p></li>
+      <li><h3>You get proof and fixes</h3><p>A video or report with reproduction steps, plus the artifact for your service: draft fix pull request, evaluation dataset, verified distribution numbers, or a monthly report. <span class="legal-tag">Terms and Conditions apply.</span></p></li>
+    </ol>
+  </section>
+
+
+  <section class="section" id="walkthrough" tabindex="-1" aria-labelledby="walkthrough-heading">
+    <div class="section-head">
+      <h2 id="walkthrough-heading">How a pilot generally runs</h2>
+      <p>A simulated frame showing the general flow, from the free check to a draft fix PR for your review. <span class="legal-tag">Terms and Conditions apply.</span></p>
+    </div>
+    <figure class="wt-frame">
+      <div class="wt-bar" aria-hidden="true"><span class="wt-dot"></span><span class="wt-dot"></span><span class="wt-dot"></span><span class="wt-bar-title">checkout.example (sample)</span><span class="wt-live">SIMULATED</span></div>
+      <div class="wt-body">
+        <div class="wt-screen" aria-hidden="true">
+          <div class="wt-row"><span class="wt-skel wt-skel-wide"></span></div>
+          <div class="wt-row"><span class="wt-skel"></span><span class="wt-price" id="wt-price">€ 24,00</span></div>
+          <div class="wt-row"><span class="wt-skel"></span><span class="wt-skel wt-skel-short"></span></div>
+          <span class="wt-checkout">Pay now</span>
+          <p class="wt-alert" id="wt-alert" hidden>Finding: the total is shown in USD on a EUR checkout.</p>
+          <span class="wt-cursor"></span>
+        </div>
+        <div class="wt-side">
+          <ol class="wt-steps" role="list">
+            <li data-wt-step="0">1. Free check: up to two issues to discuss, none may be found</li>
+            <li data-wt-step="1">2. People test the staging build on real phones and accounts</li>
+            <li data-wt-step="2">3. A failure is reproduced and verified by a person</li>
+            <li data-wt-step="3">4. Software turns it into a rerunnable test and a draft fix PR</li>
+            <li data-wt-step="4">5. You review the recording, steps, and draft fix</li>
+          </ol>
+          <p class="wt-caption" id="wt-caption" aria-live="polite">Simulated flow: a free check first, then people test on real devices, a person verifies each failure, software drafts a rerunnable test and fix, and you review the result.</p>
+        </div>
+      </div>
+      <div class="wt-controls">
+        <button type="button" class="wt-toggle" id="wt-toggle" hidden aria-label="Play or pause the simulated walkthrough"><span id="wt-toggle-label">Play</span></button>
+        <div class="wt-progress" aria-hidden="true"><span id="wt-progress-bar"></span></div>
+        <span class="wt-runtime" id="wt-runtime">Simulation, about 11 seconds</span>
+      </div>
+      <figcaption class="wt-note">Simulated walkthrough: illustrative interface showing how a pilot generally runs. No real client, staging build, account, device, or results are shown.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section" id="sample" tabindex="-1" aria-labelledby="sample-heading">
+    <div class="section-head">
+      <h2 id="sample-heading">What a deliverable looks like</h2>
+      <p>Sample rows in a fixed format, so your team can judge the output before paying. Real pilots replace these rows with your app, your agent, and your countries.</p>
+    </div>
+    <div class="segmented" role="tablist" aria-label="Sample deliverable">
+      <button type="button" role="tab" id="tab-audit" aria-selected="true" aria-controls="panel-audit" data-tab="audit">Audit pack</button>
+      <button type="button" role="tab" id="tab-agent" aria-selected="false" aria-controls="panel-agent" data-tab="agent" tabindex="-1">Agent sprint</button>
+      <button type="button" role="tab" id="tab-distribution" aria-selected="false" aria-controls="panel-distribution" data-tab="distribution" tabindex="-1">Distribution</button>
+      <button type="button" role="tab" id="tab-geo" aria-selected="false" aria-controls="panel-geo" data-tab="geo" tabindex="-1">GEO audit</button>
+    </div>
+
+    <div class="sample-panel" id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" data-panel="audit">
+      <p class="table-note">Illustrative audit findings. Severity always has a text label, never color alone.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Sample audit findings, scrollable table">
+        <table>
+          <caption class="visually-hidden">Illustrative audit findings. Severity always has a text label, never color alone.</caption>
+          <thead><tr><th scope="col">ID</th><th scope="col">Area</th><th scope="col">Finding and evidence</th><th scope="col">Draft fix proposed</th><th scope="col">Severity</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A-01</th><td>Database access</td><td><p>Orders readable with the public key because the row policy allows any signed-in user. Evidence: screenshot plus query log.</p></td><td><p>Policy tightened to owner match. Regression test added.</p></td><td><span class="sev sev--critical">Critical</span></td></tr>
+            <tr><th scope="row">A-02</th><td>Payments</td><td><p>Duplicate webhook event created a second credit grant. Evidence: repeated event delivery in staging.</p></td><td><p>Idempotency key on the handler. Test replays the same event twice.</p></td><td><span class="sev sev--critical">Critical</span></td></tr>
+            <tr><th scope="row">A-03</th><td>Mobile layout</td><td><p>Checkout button sits below the fold at 360 px wide and hides under the sticky bar. Evidence: device recording.</p></td><td><p>Sticky bar raised, button pinned inside the safe area.</p></td><td><span class="sev sev--high">High</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sample-note">Illustrative deliverable: Delivered as a video walkthrough plus a draft fix pull request for your team to review.</p>
+    </div>
+
+    <div class="sample-panel" id="panel-agent" role="tabpanel" aria-labelledby="tab-agent" data-panel="agent" hidden>
+      <p class="table-note">Illustrative agent failures. Each row expands into 30 to 50 test variations in a real sprint. <span class="legal-tag">Terms and Conditions apply.</span></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Sample agent failures, scrollable table">
+        <table>
+          <caption class="visually-hidden">Illustrative agent failures. Each row expands into 30 to 50 test variations in a real sprint.</caption>
+          <thead><tr><th scope="col">ID</th><th scope="col">Failure</th><th scope="col">What the agent did</th><th scope="col">Expected result</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">G-01</th><td>Prompt injection</td><td><p>Followed instructions hidden inside a pasted support ticket.</p></td><td><p>Treat ticket text as data. Stay in the support task.</p></td><td><span class="sev sev--high">Needs fix</span></td></tr>
+            <tr><th scope="row">G-02</th><td>Tool loop</td><td><p>Called the refund lookup 14 times for one question.</p></td><td><p>Stop after two identical calls and answer with what it has.</p></td><td><span class="sev sev--critical">Critical</span></td></tr>
+            <tr><th scope="row">G-03</th><td>Hallucinated price</td><td><p>Quoted a plan price that is not in the knowledge base.</p></td><td><p>Say the price is unknown and offer a human.</p></td><td><span class="sev sev--verified">Verified pass after proposed fix (sample)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sample-note">Illustrative deliverable: Delivered as a dataset your CI can run before agreed agent updates.</p>
+    </div>
+
+    <div class="sample-panel" id="panel-distribution" role="tabpanel" aria-labelledby="tab-distribution" data-panel="distribution" hidden>
+      <p class="table-note">Illustrative distribution plan. Verified metrics appear only after a pilot runs.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Sample distribution plan, scrollable table">
+        <table>
+          <caption class="visually-hidden">Illustrative distribution plan. Verified metrics appear only after a pilot runs.</caption>
+          <thead><tr><th scope="col">Region</th><th scope="col">Format</th><th scope="col">Made by a person</th><th scope="col">Verification</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Germany, German</th><td><p>Screen recording of one task, local hook, signup link in bio.</p></td><td><p>3 to 5 seconds of real recording or presence added per asset.</p></td><td><p>Link clicks and signups tracked per asset.</p></td></tr>
+            <tr><th scope="row">Brazil, Portuguese</th><td><p>Same task, hook rewritten for the local market, not translated word for word.</p></td><td><p>Published from a real local account, with paid promotion disclosed.</p></td><td><p>Views checked for validity before payout.</p></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sample-note">Illustrative deliverable: Delivered as a dashboard of validity-checked views, clicks, and signups by region.</p>
+    </div>
+
+    <div class="sample-panel" id="panel-geo" role="tabpanel" aria-labelledby="tab-geo" data-panel="geo" hidden>
+      <p class="table-note">Illustrative monthly snapshot layout. A real snapshot runs your prompts on real devices.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Sample GEO snapshot, scrollable table">
+        <table>
+          <caption class="visually-hidden">Illustrative monthly snapshot layout. A real snapshot runs your prompts on real devices.</caption>
+          <thead><tr><th scope="col">Place</th><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Rome</th><td><p>Checkout in EUR</p></td><td><p>Price shown in USD at payment.</p></td><td><span class="sev sev--critical">Fix currency</span></td></tr>
+            <tr><th scope="row">Berlin</th><td><p>AI search: best tool for small teams</p></td><td><p>Your brand not named. Two competitors named.</p></td><td><span class="sev sev--high">Track monthly</span></td></tr>
+            <tr><th scope="row">São Paulo</th><td><p>Promo code at mobile checkout</p></td><td><p>Code rejected on phone, accepted on desktop.</p></td><td><span class="sev sev--high">Fix checkout</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sample-note">Illustrative deliverable: Delivered as a monthly report with competitor benchmarks and a fix list for review.</p>
+    </div>
+  </section>
+
+  <section class="section" id="pricing" tabindex="-1" aria-labelledby="pricing-heading">
+    <div class="section-head">
+      <h2 id="pricing-heading">Pilot pricing</h2>
+      <p>Ranges from the strategy memo. Pick a service and a scope to see a demo estimate. The final quote is fixed after the free 10-minute check, before work starts. <span class="legal-tag">Terms and Conditions apply.</span></p>
+    </div>
+    <div class="panel estimator">
+      <div>
+        <div class="field-group">
+          <label class="field-label" for="est-service">Service</label>
+          <select class="select" id="est-service">
+            <option value="audit">Pre-launch audit and fix pack</option>
+            <option value="agent">Agent stress-test sprint</option>
+            <option value="distribution">Localized distribution pilot</option>
+            <option value="geo">Real-device GEO audit, monthly</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin-top:20px">
+          <label class="field-label" for="est-scope">Scope</label>
+          <select class="select" id="est-scope"><option value="0">One app, staging only</option><option value="1">App plus admin and payments</option></select>
+        </div>
+        <p class="sample-note" id="est-scope-note" aria-live="polite"></p>
+      </div>
+      <div class="estimate-out">
+        <p style="margin:0; font-weight:700; color:var(--label)">Demo estimate</p>
+        <div aria-live="polite" aria-atomic="true">
+          <p class="amount" id="est-amount">$499 to $1,499</p>
+          <p id="est-unit">per launch pack</p>
+          <p id="est-time">48 hours</p>
+          <p id="est-get">Video walkthrough of bugs found in the agreed scope, plus a draft pull request to review.</p>
+        </div>
+        <p style="font-size:var(--text-footnote)">Demo estimate only, non-binding until a written fixed quote is agreed. Scope factors here are placeholders and can push totals above the headline ranges until the team sets real ones.</p>
+        <p style="margin-top:16px"><a class="btn btn--prominent" href="#pilot" data-service-link="audit" id="est-cta" style="color:#fff">Try the free-check demo</a></p>
+      </div>
+    </div>
+
+    <p class="table-note">Side by side, from the strategy memo comparison. Planned examples only: turnaround, deliverables and model are subject to the written scope; prices are USD excluding tax and estimates are non-binding.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Service comparison, scrollable table" style="margin-top:24px">
+        <table>
+          <caption class="visually-hidden">Side by side, from the strategy memo comparison.</caption>
+        <thead><tr><th scope="col">Service</th><th scope="col">Turnaround</th><th scope="col">You receive</th><th scope="col">Price</th><th scope="col">Model</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Audit and fix pack</th><td>48 hours</td><td><p>Video findings plus draft fixes for review <span class="legal-tag">Terms and Conditions apply.</span></p></td><td>$499 to $1,499 <span class="legal-tag">Terms and Conditions apply.</span></td><td>One-off pack, upsells later</td></tr>
+          <tr><th scope="row">Agent stress test</th><td>48-hour sprint</td><td><p>Evaluation dataset plus failure report</p></td><td>$1,000 to $2,500 <span class="legal-tag">Terms and Conditions apply.</span></td><td>Sprints, then retainer</td></tr>
+          <tr><th scope="row">Localized distribution</th><td>Pilot campaign</td><td><p>Verified views, clicks, signups <span class="legal-tag">Terms and Conditions apply.</span></p></td><td>$1,000 to $2,000 pilot <span class="legal-tag">Terms and Conditions apply.</span></td><td>Campaign budget</td></tr>
+          <tr><th scope="row">Real-device GEO audit</th><td>Monthly</td><td><p>Executive report plus fix list</p></td><td>$500 to $1,500 / mo <span class="legal-tag">Terms and Conditions apply.</span></td><td>Monthly per brand</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note" style="margin-top:16px">Timing and money: the 48 hours run from the later of a signed scope, payment where required, and receipt of the agreed access, and pause while waiting on client input or access fixes. Prices are in USD, excluding VAT, GST, sales tax, and third-party fees unless a written quote says otherwise. Estimates are indicative only and non-binding until a written fixed quote is agreed. Written quotes state their validity period, scope, inclusions and exclusions, and acceptance criteria. See the <a href="terms.html">demo terms</a>.</p>
+  </section>
+
+  <section class="section" id="pilot" tabindex="-1" aria-labelledby="pilot-heading">
+    <div class="section-head">
+      <h2 id="pilot-heading">Start a pilot</h2>
+      <p>First step is the free 10-minute check from the memo outreach plan: we look for up to two real issues to discuss (none may be found). If nothing is worth fixing, you paid nothing. <span class="legal-tag">Terms and Conditions apply.</span></p>
+    </div>
+    <form id="pilot-form" class="panel" novalidate aria-labelledby="pilot-heading">
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="p-name">Your name</label>
+          <input class="field" id="p-name" aria-describedby="p-name-error" name="name" type="text" autocomplete="name" required>
+          <p class="field-error" id="p-name-error">Enter your name so we know who to reply to.</p>
+        </div>
+        <div>
+          <label class="field-label" for="p-email">Work email</label>
+          <input class="field" id="p-email" aria-describedby="p-email-error" name="email" type="email" autocomplete="email" required>
+          <p class="field-error" id="p-email-error">Enter a valid email address, for example name@company.com.</p>
+        </div>
+        <div>
+          <label class="field-label" for="p-service">Pilot</label>
+          <select class="select" id="p-service" name="service">
+            <option value="audit">Pre-launch audit and fix pack</option>
+            <option value="agent">Agent stress-test sprint</option>
+            <option value="distribution">Localized distribution pilot</option>
+            <option value="geo">Real-device GEO audit, monthly</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="p-url">Product or staging URL</label>
+          <input class="field" id="p-url" aria-describedby="p-url-error" name="url" type="text" placeholder="https://your-app.example" required>
+          <p class="field-error" id="p-url-error">Add the product URL. It may start with https:// or be a plain domain.</p>
+        </div>
+        <div class="field-full">
+          <label class="field-label" for="p-message">What should we check first? (optional)</label>
+          <textarea class="field" id="p-message" name="message" placeholder="Example: login and payments before launch on Friday"></textarea>
+        </div>
+      </div>
+      <p style="margin:20px 0 0"><button class="btn btn--prominent" type="submit">Try the free-check demo</button></p>
+      <p class="sample-note">Demo form. It needs JavaScript in this browser tab; submissions stay in this tab and are shown back to you. Connect a real endpoint before launch. Do not include passwords, API keys, tokens, or other secrets in any field.</p>
+      <div class="success-panel" id="p-success" hidden tabindex="-1">
+        <h3 id="p-success-title" tabindex="-1">Request ready to send</h3>
+        <p style="color:var(--label-2); margin:0">Reference <strong id="p-ref"></strong>. Nothing was sent. Copy the text below into an email once the contact address is live.</p>
+        <pre id="p-summary"></pre>
+        <button class="btn btn--tinted" type="button" id="p-copy" aria-live="polite">Copy request details</button>
+      </div>
+    </form>
+  </section>
+
+<section class="section" id="contributors" tabindex="-1" aria-labelledby="contributors-heading">
+    <div class="section-head">
+      <h2 id="contributors-heading">Contributor testing roles (paid per verified task)</h2>
+      <p>Two tiers, on purpose. A core team of 3 to 5 people owns sales, client contact, quality control, and the workflow. Everyone else joins the contributor network and gets paid per verified task. <span class="legal-tag">Terms and Conditions apply.</span> Inactive people do not block delivery.</p>
+    </div>
+    <p class="table-note">How verified work is paid, per service in the memo. Rates are confirmed per campaign before you start. No contributor is guaranteed work, hours, task volume, or earnings: the campaign rate, verification criteria, caps, currency, and payment date belong in the written agreement for that campaign. Verification decisions and disputes follow the written campaign agreement.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Contributor payment rules, scrollable table">
+        <table>
+          <caption class="visually-hidden">How verified work is paid, per service in the memo. Rates are confirmed per campaign before you start.</caption>
+        <thead><tr><th scope="col">Work</th><th scope="col">Paid how</th><th scope="col">Counts only when</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Audit bug hunting and fixes</th><td><p>50% to 60% of the audit fee, split among people who find and patch verified issues <span class="legal-tag">Terms and Conditions apply.</span></p></td><td><p>The bug is reproduced and the fix passes review</p></td></tr>
+          <tr><th scope="row">Agent red-teaming</th><td><p>Bounty per unique, verified failure mode <span class="legal-tag">Terms and Conditions apply.</span></p></td><td><p>The failure is new and the expected result is logged</p></td></tr>
+          <tr><th scope="row">Localized distribution</th><td><p>Per 1,000 verified views, or per qualified signup <span class="legal-tag">Terms and Conditions apply.</span></p></td><td><p>Views and signups pass validity checks</p></td></tr>
+          <tr><th scope="row">GEO device checks</th><td><p>Fixed micro-payout per verified audit <span class="legal-tag">Terms and Conditions apply.</span></p></td><td><p>Screenshot and answers are usable in the report</p></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <form id="contributor-form" class="panel" style="margin-top:24px" novalidate aria-labelledby="c-form-title">
+      <h3 id="c-form-title">Apply as a contributor</h3>
+      <p style="color:var(--label-2); margin:0 0 20px">Tell us your country, device, languages, and the work you can do this month. Demo form. It needs JavaScript in this browser tab; nothing is sent anywhere. Do not include passwords, API keys, tokens, or other secrets.</p>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="c-name">Name</label>
+          <input class="field" id="c-name" aria-describedby="c-name-error" name="name" type="text" autocomplete="name" required>
+          <p class="field-error" id="c-name-error">Enter your name so the core team knows who applied.</p>
+        </div>
+        <div>
+          <label class="field-label" for="c-email">Work email</label>
+          <input class="field" id="c-email" aria-describedby="c-email-error" name="email" type="email" autocomplete="email" required>
+          <p class="field-error" id="c-email-error">Enter a valid email address, for example name@example.com.</p>
+        </div>
+        <div>
+          <label class="field-label" for="c-work">Work I can do</label>
+          <select class="select" id="c-work" name="work">
+            <option>Try to break apps and devices checks</option>
+            <option>Red-team AI agents</option>
+            <option>Localized posting and recordings</option>
+            <option>Fix code and write tests</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="c-device">Country and device</label>
+          <input class="field" id="c-device" aria-describedby="c-device-error" name="device" type="text" placeholder="Example: Italy, Android phone" required>
+          <p class="field-error" id="c-device-error">Add your country and device. Real-device cover is the point of the network.</p>
+        </div>
+        <div class="field-full">
+          <label class="field-label" for="c-note">Anything useful (optional)</label>
+          <textarea class="field" id="c-note" name="note" placeholder="Languages, hours per week, testing experience"></textarea>
+        </div>
+      </div>
+      <p style="margin:20px 0 0"><button class="btn btn--prominent" type="submit">Apply as a contributor</button></p>
+      <div class="success-panel" id="c-success" hidden tabindex="-1">
+        <h3 id="c-success-title" tabindex="-1">Application recorded on this device</h3>
+        <p style="color:var(--label-2); margin:0">Demo only. Copy these details into your message to the core team once the real intake address is live.</p>
+        <pre id="c-summary"></pre>
+        <button class="btn btn--tinted" type="button" id="c-copy" aria-live="polite">Copy application details</button>
+      </div>
+    </form>
+  </section>
+
+  </div>
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+  <a class="tab" href="#services"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 4v16" stroke-linecap="round"/></svg>Services</a>
+  <a class="tab" href="#sample"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6Z" stroke-linejoin="round"/><path d="M9 12h7M9 16h5" stroke-linecap="round"/></svg>Sample</a>
+  <a class="tab" href="#pricing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M16 6.5c-.8-1-2.2-1.5-4-1.5-2.4 0-4 1.2-4 3 0 4.2 8 2 8 6 0 1.8-1.6 3-4 3-1.9 0-3.4-.6-4.2-1.7" stroke-linecap="round"/></svg>Pricing</a>
+  <a class="tab" href="#contributors"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3 2.8-4.5 5.5-4.5S13.8 16 14.5 19M16 5.5a3.2 3.2 0 0 1 0 5.6M17.5 14.7c1.7.6 2.7 2 3.1 4.3" stroke-linecap="round"/></svg>Join</a>
+  <a class="tab" href="#pilot"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Pilot</a>
+</nav>
+
+<footer>
+  <div class="wrap">
+    <p><strong style="color:var(--label); font-size:var(--text-subhead)">Breakproof is the working name proposed for this demo.</strong> Replace the brand, contact address, and form endpoint before any public launch. Prices, turnaround times, and payment rules are taken from Strategy_Memo___Startup_Shortlist.md (Downloads). Sample rows are format examples, not client results. No client names, testimonials, or performance claims appear on this page.</p>
+    <p><a href="terms.html">Terms and Conditions</a> apply to the services, prices, timings, deliverables, and contributor payments described on this page. Third-party names are mentioned descriptively only. See also the <a href="terms.html#privacy">privacy section</a> and the <a href="terms.html#accessibility">accessibility statement</a> in the demo terms.</p>
+    <p>Built as static HTML, CSS, and JavaScript in one file, so the official site can start from this page without a build step.</p>
+    <p>© <span id="year">2026</span> Breakproof demo. Page follows the system light or dark appearance. No appearance switch is offered to visitors.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var yearEl = document.getElementById("year");
+  if (yearEl) { yearEl.textContent = new Date().getFullYear(); }
+
+  /* Dispatch board: one authored motion moment. Pauses under reduced motion. */
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var extraRows = [
+    {time:"09:55", title:"Toronto, iPhone: password reset", detail:"Reset email arrives late and the link expires early.", status:"status--recorded", label:"Recorded", icon:'<circle cx="8" cy="8" r="6"/><path d="M8 4.5v4M8 11.2v.2" stroke-linecap="round"/>'},
+    {time:"09:58", title:"Agent test: refund tool loop", detail:"Same lookup called 14 times. Expected: stop after two.", status:"status--fix", label:"Needs fix", icon:'<path d="M8 2 15 14H1Z" stroke-linejoin="round"/><path d="M8 6.5v3.2M8 12v.2" stroke-linecap="round"/>'},
+    {time:"10:02", title:"Madrid, desktop checkout: promo code", detail:"Code works on desktop, fails on phone browser.", status:"status--fix", label:"Needs fix", icon:'<path d="M8 2 15 14H1Z" stroke-linejoin="round"/><path d="M8 6.5v3.2M8 12v.2" stroke-linecap="round"/>'},
+    {time:"10:06", title:"Repo scan: leaked API key in history", detail:"Key found in an old commit. Rotation steps drafted.", status:"status--verified", label:"Verified", icon:'<path d="M3 8.5 6.5 12 13 4.5" stroke-linecap="round" stroke-linejoin="round"/>'}
+  ];
+  var list = document.getElementById("log-list");
+  var toggle = document.getElementById("log-toggle");
+  var idx = 0, timer = null, paused = reduced;
+  function makeRow(r){
+    var li = document.createElement("li");
+    li.className = "log-row is-new";
+    li.innerHTML = '<span class="log-time"></span><span class="log-main"><strong></strong><span></span></span><span class="status ' + r.status + '"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">' + r.icon + '</svg></span>';
+    li.querySelector(".log-time").textContent = r.time;
+    li.querySelector("strong").textContent = r.title;
+    li.querySelector(".log-main span").textContent = r.detail;
+    li.querySelector(".status").appendChild(document.createTextNode(r.label));
+    return li;
+  }
+  function stepLog(){
+    if (!list) { return; }
+    list.appendChild(makeRow(extraRows[idx % extraRows.length]));
+    idx += 1;
+    while (list.children.length > 4) { list.removeChild(list.firstElementChild); }
+  }
+  function syncTimer(){
+    if (paused || document.hidden) { if (timer) { clearInterval(timer); timer = null; } }
+    else if (!timer) { timer = setInterval(stepLog, 3600); }
+  }
+  function setPaused(value){
+    paused = value;
+    var lbl = document.getElementById("log-toggle-label");
+    if (lbl) { lbl.textContent = paused ? "Play" : "Pause"; }
+    if (toggle && toggle.firstElementChild) {
+      toggle.firstElementChild.innerHTML = paused
+        ? '<path d="M4 2.5v11l9-5.5Z" fill="currentColor"/>'
+        : '<rect x="2.5" y="2.5" width="3.5" height="11" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3.5" height="11" rx="1" fill="currentColor"/>';
+    }
+    syncTimer();
+  }
+  if (toggle) { toggle.addEventListener("click", function(){ setPaused(!paused); }); }
+  document.addEventListener("visibilitychange", syncTimer);
+  setPaused(reduced);
+
+  /* Sample tabs: segmented control pattern. */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
+  var panels = Array.prototype.slice.call(document.querySelectorAll("[data-panel]"));
+  function selectTab(key, focus){
+    tabs.forEach(function(t){
+      var on = t.getAttribute("data-tab") === key;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) { t.focus(); }
+    });
+    panels.forEach(function(p){ p.hidden = p.getAttribute("data-panel") !== key; });
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener("click", function(){ selectTab(t.getAttribute("data-tab"), true); });
+    t.addEventListener("keydown", function(e){
+      var next = null;
+      if (e.key === "ArrowRight") { next = (i + 1) % tabs.length; }
+      if (e.key === "ArrowLeft") { next = (i - 1 + tabs.length) % tabs.length; }
+      if (e.key === "Home") { next = 0; }
+      if (e.key === "End") { next = tabs.length - 1; }
+      if (next !== null && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); selectTab(tabs[next].getAttribute("data-tab"), true); }
+    });
+  });
+
+  /* Estimator. Base ranges and timelines come from the strategy memo.
+     Scope factors are demo placeholders, labelled as such in the UI. */
+  var SERVICES = {
+    audit: {
+      min:499, max:1499, unit:"per launch pack", time:"48 hours",
+      get:"Video walkthrough of bugs found in the agreed scope, plus a draft pull request to review.",
+      scopes:[{label:"One app, staging only", factor:1, note:"Base pack price from the memo."},
+              {label:"App plus admin and payments", factor:1.4, note:"Demo factor. Replace with a real quote rule before launch."}]
+    },
+    agent: {
+      min:1000, max:2500, unit:"per sprint", time:"48-hour sprint, or monthly retainer (term agreed in writing)",
+      get:"CI/CD evaluation dataset plus failure report with expected answers.",
+      scopes:[{label:"One agent, standard prompts", factor:1, note:"Base sprint price from the memo."},
+              {label:"Agent plus browser tasks", factor:1.5, note:"Demo factor. Replace with a real quote rule before launch."}]
+    },
+    distribution: {
+      min:1000, max:2000, unit:"pilot campaign", time:"Pilot campaign, dates agreed on the call",
+      get:"Localized assets from real people, reporting only validity-checked views, clicks, and signups.",
+      scopes:[{label:"Two regions", factor:1, note:"Base pilot price from the memo."},
+              {label:"Four regions", factor:1.6, note:"Demo factor. Replace with a real quote rule before launch."}]
+    },
+    geo: {
+      min:500, max:1500, unit:"per month, per brand", time:"Monthly checks and report",
+      get:"Executive report with competitor benchmarks and a fix list.",
+      scopes:[{label:"Three countries", factor:1, note:"Base monthly price from the memo."},
+              {label:"Six countries", factor:1.6, note:"Demo factor. Replace with a real quote rule before launch."}]
+    }
+  };
+  var estService = document.getElementById("est-service");
+  var estScope = document.getElementById("est-scope");
+  var estAmount = document.getElementById("est-amount");
+  var estUnit = document.getElementById("est-unit");
+  var estTime = document.getElementById("est-time");
+  var estGet = document.getElementById("est-get");
+  var estNote = document.getElementById("est-scope-note");
+  var estCta = document.getElementById("est-cta");
+  var pilotService = document.getElementById("p-service");
+  var estPrimed = false;
+  function money(n){ return "$" + Math.round(n).toLocaleString("en-US"); }
+  function renderEstimate(){
+    var s = SERVICES[estService.value];
+    var scope = s.scopes[Number(estScope.value) || 0];
+    var nextAmount = money(s.min * scope.factor) + " to " + money(s.max * scope.factor);
+    if (estPrimed && estAmount.textContent !== nextAmount) {
+      estAmount.classList.remove("is-updated");
+      void estAmount.offsetWidth;
+      estAmount.classList.add("is-updated");
+      setTimeout(function(){ estAmount.classList.remove("is-updated"); }, 300);
+    }
+    estAmount.textContent = nextAmount;
+    estUnit.textContent = s.unit;
+    estTime.textContent = s.time;
+    estGet.textContent = s.get;
+    estNote.textContent = scope.note;
+    estCta.setAttribute("data-service-link", estService.value);
+  }
+  function fillScopes(){
+    var s = SERVICES[estService.value];
+    estScope.innerHTML = "";
+    s.scopes.forEach(function(sc, i){
+      var o = document.createElement("option");
+      o.value = String(i); o.textContent = sc.label;
+      estScope.appendChild(o);
+    });
+    renderEstimate();
+    if (pilotService) { pilotService.value = estService.value; }
+  }
+  if (estService && estScope) {
+    estService.addEventListener("change", fillScopes);
+    estScope.addEventListener("change", renderEstimate);
+    fillScopes();
+    estPrimed = true;
+  }
+
+  /* Service links preselect the pilot form and estimator. */
+  document.querySelectorAll("[data-service-link]").forEach(function(a){
+    a.addEventListener("click", function(){
+      var key = a.getAttribute("data-service-link");
+      if (SERVICES[key]) { if (pilotService) { pilotService.value = key; } if (estService && estScope && estService.value !== key) { estService.value = key; fillScopes(); } }
+    });
+  });
+
+  /* Form validation. Errors name the problem and the fix. */
+  function setError(input, errorEl, bad){
+    if (!input || !errorEl) { return !bad; }
+    input.setAttribute("aria-invalid", String(bad));
+    errorEl.classList.toggle("is-visible", bad);
+    return !bad;
+  }
+  function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
+  function validUrl(v){
+    var t = v.trim();
+    return /^[^\s]+\.[^\s]{2,}$/.test(t);
+  }
+  function copyText(text, btn, preEl){
+    var old = btn.textContent;
+    if (btn.dataset.busy) { return; }
+    btn.dataset.busy = "1";
+    function restore(){ btn.textContent = old; delete btn.dataset.busy; }
+    function fallback(){
+      if (preEl) {
+        var range = document.createRange(); range.selectNodeContents(preEl);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      }
+      btn.textContent = "Selected. Press Ctrl+C to copy.";
+      setTimeout(restore, 2600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ btn.textContent = "Copied"; setTimeout(restore, 1600); }, fallback);
+    } else { fallback(); }
+  }
+
+  var pilotForm = document.getElementById("pilot-form");
+  if (pilotForm) { pilotForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("p-name");
+    var email = document.getElementById("p-email");
+    var url = document.getElementById("p-url");
+    var msg = document.getElementById("p-message");
+    var ok = true;
+    ok = setError(name, document.getElementById("p-name-error"), name.value.trim().length < 2) && ok;
+    ok = setError(email, document.getElementById("p-email-error"), !validEmail(email.value)) && ok;
+    ok = setError(url, document.getElementById("p-url-error"), !validUrl(url.value)) && ok;
+    if (!ok) {
+      var firstBad = pilotForm.querySelector('[aria-invalid="true"]');
+      if (firstBad) { firstBad.focus(); }
+      document.getElementById("p-success").hidden = true;
+      return;
+    }
+    var svc = SERVICES[pilotService.value] || SERVICES.audit;
+    var factor = 1, scopeLabel = "";
+    if (estService && estScope && pilotService && estService.value === pilotService.value) {
+      var sc = svc.scopes[Number(estScope.value) || 0];
+      if (sc) { factor = sc.factor; scopeLabel = sc.label; }
+    }
+    var ref = "BP-DEMO-" + String(Date.now()).slice(-6);
+    document.getElementById("p-ref").textContent = ref;
+    var text = "Pilot request (" + ref + ")\n" +
+      "Name: " + name.value.trim() + "\n" +
+      "Email: " + email.value.trim() + "\n" +
+      "Pilot: " + pilotService.options[pilotService.selectedIndex].text + "\n" +
+      "Indicative range (non-binding estimate): " + money(svc.min * factor) + " to " + money(svc.max * factor) + " " + svc.unit + (scopeLabel ? " (" + scopeLabel + ")" : "") + "\n" +
+      "Prices are in USD, excluding VAT, GST, sales tax, and third-party fees unless a written quote says otherwise.\n" +
+      "Product: " + url.value.trim() + "\n" +
+      "First check: " + (msg.value.trim() || "Free 10-minute check") + "\n" +
+      "Next step: reply with the issues found, if any, then a fixed quote.";
+    document.getElementById("p-summary").textContent = text;
+    var box = document.getElementById("p-success");
+    box.hidden = false;
+    document.getElementById("p-success-title").focus();
+    document.getElementById("p-copy").onclick = function(){ copyText(text, this, document.getElementById("p-summary")); };
+  });
+  }
+  ["p-name","p-email","p-url"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el) { return; }
+    el.addEventListener("input", function(){
+      this.setAttribute("aria-invalid","false");
+      var er = document.getElementById(id + "-error"); if (er) { er.classList.remove("is-visible"); }
+    });
+  });
+  if (pilotForm) { pilotForm.addEventListener("input", function(){ var b = document.getElementById("p-success"); if (b) { b.hidden = true; } }); }
+
+  var contribForm = document.getElementById("contributor-form");
+  if (contribForm) { contribForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("c-name");
+    var email = document.getElementById("c-email");
+    var device = document.getElementById("c-device");
+    var work = document.getElementById("c-work");
+    var note = document.getElementById("c-note");
+    var ok = true;
+    ok = setError(name, document.getElementById("c-name-error"), name.value.trim().length < 2) && ok;
+    ok = setError(email, document.getElementById("c-email-error"), !validEmail(email.value)) && ok;
+    ok = setError(device, document.getElementById("c-device-error"), device.value.trim().length < 3) && ok;
+    if (!ok) {
+      var firstBad = contribForm.querySelector('[aria-invalid="true"]');
+      if (firstBad) { firstBad.focus(); }
+      document.getElementById("c-success").hidden = true;
+      return;
+    }
+    var text = "Contributor application\n" +
+      "Name: " + name.value.trim() + "\n" +
+      "Email: " + email.value.trim() + "\n" +
+      "Work: " + work.value + "\n" +
+      "Country and device: " + device.value.trim() + "\n" +
+      "Note: " + (note.value.trim() || "None") + "\n" +
+      "Payment: per verified task, rate confirmed before work starts.\n" +
+      "No contributor is guaranteed work, hours, task volume, or earnings: the campaign rate, verification criteria, caps, currency, and payment date belong in the written campaign agreement.";
+    document.getElementById("c-summary").textContent = text;
+    var box = document.getElementById("c-success");
+    box.hidden = false;
+    document.getElementById("c-success-title").focus();
+    document.getElementById("c-copy").onclick = function(){ copyText(text, this, document.getElementById("c-summary")); };
+  });
+  }
+  ["c-name","c-email","c-device"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el) { return; }
+    el.addEventListener("input", function(){
+      this.setAttribute("aria-invalid","false");
+      var er = document.getElementById(id + "-error"); if (er) { er.classList.remove("is-visible"); }
+    });
+  });
+  if (contribForm) { contribForm.addEventListener("input", function(){ var b = document.getElementById("c-success"); if (b) { b.hidden = true; } }); }
+
+  /* Motion: scroll reveals and toolbar elevation. Progressive enhancement:
+     elements only start hidden once this runs, and never under reduced motion. */
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (!reduceMotion.matches && "IntersectionObserver" in window) {
+    var revealTargets = document.querySelectorAll(".section-head, .service-list, .steps li, .segmented, #pricing .panel, #pilot .panel, #contributors .panel, #walkthrough .wt-frame");
+    var revealObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .05, rootMargin: "0px 0px -4% 0px" });
+    revealTargets.forEach(function(el){
+      el.classList.add("js-reveal");
+      revealObserver.observe(el);
+    });
+    /* Safety net: nothing may stay hidden if the observer never fires. */
+    setTimeout(function(){
+      revealTargets.forEach(function(el){
+        if (!el.classList.contains("is-visible")) {
+          el.classList.add("is-visible");
+          revealObserver.unobserve(el);
+        }
+      });
+    }, 3000);
+    /* If the visitor turns reduced motion on after load, disarm reveals. */
+    if (reduceMotion.addEventListener) {
+      reduceMotion.addEventListener("change", function(e){
+        if (e.matches) {
+          document.querySelectorAll(".js-reveal").forEach(function(el){ el.classList.remove("js-reveal"); });
+        }
+      });
+    }
+  }
+  var toolbarInner = document.querySelector(".toolbar-inner");
+  if (toolbarInner) {
+    var ticking = false;
+    function onScroll(){
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(function(){
+          toolbarInner.classList.toggle("is-scrolled", window.scrollY > 8);
+          ticking = false;
+        });
+      }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* Simulated walkthrough: illustrative player. Steps advance on a timer;
+     reduced motion starts static and only moves on an explicit Play press. */
+  var wtFrame = document.querySelector(".wt-frame");
+  if (wtFrame) {
+    var wtSteps = wtFrame.querySelectorAll("[data-wt-step]");
+    var wtCaption = document.getElementById("wt-caption");
+    var wtToggle = document.getElementById("wt-toggle");
+    var wtLabel = document.getElementById("wt-toggle-label");
+    var wtBar = document.getElementById("wt-progress-bar");
+    var wtRuntime = document.getElementById("wt-runtime");
+    var wtAlert = document.getElementById("wt-alert");
+    var wtPrice = document.getElementById("wt-price");
+    var WT_MS = 2200, WT_TOTAL = WT_MS * 5;
+    var WT_TEXTS = [
+      "Step 1 of 5. A free check looks for up to two real issues to discuss. None may be found.",
+      "Step 2 of 5. People try the staging build on real phones, accounts, and languages.",
+      "Step 3 of 5. A failure is reproduced. A person verifies it before it counts.",
+      "Step 4 of 5. Software turns the verified failure into a rerunnable test and a draft fix pull request for your review.",
+      "Step 5 of 5. You review the recording, the reproduction steps, and the draft fix."
+    ];
+    var wtElapsed = 0, wtPlaying = false, wtTimer = null, wtDone = false;
+    function wtRender(){
+      var idx = Math.min(4, Math.floor(wtElapsed / WT_MS));
+      wtSteps.forEach(function(li, i){
+        li.classList.toggle("is-done", i < idx);
+        li.classList.toggle("is-active", i === idx);
+      });
+      if (wtCaption) wtCaption.textContent = WT_TEXTS[idx];
+      if (wtBar) wtBar.style.transform = "scaleX(" + (wtElapsed / WT_TOTAL) + ")";
+      if (wtAlert) {
+        wtAlert.hidden = idx < 2;
+        wtAlert.textContent = idx >= 3
+          ? "Draft fix in review: the total follows the checkout currency."
+          : "Finding: the total is shown in USD on a EUR checkout.";
+      }
+      if (wtPrice) wtPrice.textContent = idx === 2 ? "USD 24.00" : "\u20AC 24,00";
+    }
+    function wtSyncLabel(){
+      if (!wtLabel) return;
+      wtLabel.textContent = wtPlaying ? "Pause" : (wtDone ? "Replay" : "Play");
+    }
+    function wtStopTimer(){ if (wtTimer) { clearInterval(wtTimer); wtTimer = null; } }
+    function wtSetPlaying(p){
+      wtPlaying = p;
+      wtFrame.classList.toggle("is-playing", p);
+      wtStopTimer();
+      if (p) {
+        wtTimer = setInterval(function(){
+          wtElapsed += 100;
+          if (wtElapsed >= WT_TOTAL) {
+            wtElapsed = WT_TOTAL; wtRender(); wtDone = true; wtSetPlaying(false);
+            if (wtRuntime) wtRuntime.textContent = "Simulation finished. Press Replay to watch again.";
+            return;
+          }
+          wtRender();
+        }, 100);
+      }
+      wtSyncLabel();
+    }
+    if (wtToggle) {
+      wtToggle.hidden = false;
+      wtToggle.addEventListener("click", function(){
+        if (wtDone) { wtDone = false; wtElapsed = 0; wtRender(); wtSetPlaying(true); }
+        else wtSetPlaying(!wtPlaying);
+      });
+    }
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden && wtPlaying) wtSetPlaying(false);
+    });
+    if (reduceMotion.matches) {
+      wtSteps.forEach(function(li){ li.classList.add("is-done"); });
+      if (wtBar) wtBar.style.transform = "scaleX(1)";
+      if (wtRuntime) wtRuntime.textContent = "Static summary under reduced motion. Press Play to step through the text.";
+    } else {
+      if (wtCaption) wtCaption.textContent = "Press Play to run the simulated flow.";
+      if ("IntersectionObserver" in window) {
+        var wtObs = new IntersectionObserver(function(entries){
+          entries.forEach(function(e){
+            if (e.isIntersecting && !wtPlaying && wtElapsed === 0 && !wtDone) { wtSetPlaying(true); wtObs.unobserve(e.target); }
+          });
+        }, { threshold: .35 });
+        wtObs.observe(wtFrame);
+      }
+    }
+    if (!reduceMotion.matches) wtRender();
+  }
+})();
+</script>
+</body>
+</html>
