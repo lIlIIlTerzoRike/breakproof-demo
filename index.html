@@ -280,7 +280,18 @@ details.service summary{transition:background-color .15s ease-out}
 .wt-skel{display:block;height:12px;border-radius:6px;background:var(--fill-2);flex:1}
 .wt-skel-wide{flex:1.6}
 .wt-skel-short{flex:.6}
-.wt-price{font-weight:700;color:var(--label);font-variant-numeric:tabular-nums}
+.wt-price{display:inline-grid;font-weight:700;color:var(--label);font-variant-numeric:tabular-nums}
+.wt-price>span{grid-area:1/1;white-space:nowrap}
+.wt-was{position:relative;opacity:0;color:var(--red-text)}
+.wt-was::after{content:"";position:absolute;inset-inline-start:-4%;inset-inline-end:-4%;top:52%;height:3px;border-radius:2px;background:var(--red-text);transform:scaleX(0);transform-origin:left center}
+.wt-now{color:var(--label)}
+#wt-price.is-usd .wt-was{opacity:1}
+#wt-price.is-usd .wt-now{opacity:0}
+#wt-price.is-fixed .wt-was{opacity:0;transform:translateY(-110%)}
+#wt-price.is-fixed .wt-now{color:var(--green-text)}
+#wt-price.is-fixed .wt-was{animation:wt-usd-out 1.7s var(--ease-out-quint) forwards}
+#wt-price.is-fixed .wt-was::after{animation:wt-strike .5s var(--ease-out-expo) .15s both}
+#wt-price.is-fixed .wt-now{animation:wt-eur-in 1.7s var(--ease-out-quint) forwards}
 .wt-checkout{align-self:flex-start;background:var(--accent-fill);color:#fff;font-weight:600;border-radius:10px;padding:10px 18px}
 .wt-alert{margin:0;border:1px solid var(--separator);border-radius:10px;padding:10px 12px;font-size:.875rem;background:var(--bg-grouped);color:var(--label)}
 .wt-cursor{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--accent-fill);border:2px solid var(--bg-cell);top:16%;inset-inline-start:10%;pointer-events:none}
@@ -298,7 +309,10 @@ details.service summary{transition:background-color .15s ease-out}
 .wt-note{padding:12px 14px;border-top:1px solid var(--separator);color:var(--label-2);font-size:.875rem;background:var(--bg-cell)}
 @media (max-width:720px){.wt-body{grid-template-columns:1fr}.wt-screen{border-inline-end:none;border-bottom:1px solid var(--separator)}}
 @media (prefers-reduced-motion: no-preference){.wt-frame.is-playing .wt-cursor{animation:wt-cursor-move 11s linear infinite}
-@keyframes wt-cursor-move{0%{transform:translate(0,0)}20%{transform:translate(120px,24px)}40%{transform:translate(36px,62px)}60%{transform:translate(140px,88px)}80%{transform:translate(64px,118px)}100%{transform:translate(0,0)}}}
+@keyframes wt-cursor-move{0%{transform:translate(0,0)}20%{transform:translate(120px,24px)}40%{transform:translate(36px,62px)}60%{transform:translate(140px,88px)}80%{transform:translate(64px,118px)}100%{transform:translate(0,0)}}
+@keyframes wt-strike{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wt-usd-out{0%{opacity:1;transform:translateY(0)}30%{opacity:1;transform:translateY(0)}55%{opacity:0;transform:translateY(-110%)}100%{opacity:0;transform:translateY(-110%)}}
+@keyframes wt-eur-in{0%,38%{opacity:0;transform:translateY(-110%);color:var(--green-text)}52%{opacity:1;transform:translateY(0);color:var(--green-text)}60%{opacity:.2}68%{opacity:1}76%{opacity:.2}84%,100%{opacity:1;transform:translateY(0);color:var(--green-text)}}}
 </style>
 </head>
 <body>
@@ -467,7 +481,7 @@ details.service summary{transition:background-color .15s ease-out}
       <div class="wt-body">
         <div class="wt-screen" aria-hidden="true">
           <div class="wt-row"><span class="wt-skel wt-skel-wide"></span></div>
-          <div class="wt-row"><span class="wt-skel"></span><span class="wt-price" id="wt-price">€ 24,00</span></div>
+          <div class="wt-row"><span class="wt-skel"></span><span class="wt-price" id="wt-price"><span class="wt-was">USD 24.00</span><span class="wt-now">€ 24,00</span></span></div>
           <div class="wt-row"><span class="wt-skel"></span><span class="wt-skel wt-skel-short"></span></div>
           <span class="wt-checkout">Pay now</span>
           <p class="wt-alert" id="wt-alert" hidden>Finding: the total is shown in USD on a EUR checkout.</p>
@@ -1117,7 +1131,15 @@ details.service summary{transition:background-color .15s ease-out}
           ? "Draft fix in review: the total follows the checkout currency."
           : "Finding: the total is shown in USD on a EUR checkout.";
       }
-      if (wtPrice) wtPrice.textContent = idx === 2 ? "USD 24.00" : "\u20AC 24,00";
+      if (wtPrice) {
+        wtPrice.classList.toggle("is-usd", idx === 2);
+        if (idx >= 3 && !wtPrice.classList.contains("is-fixed")) {
+          void wtPrice.offsetWidth;
+          wtPrice.classList.add("is-fixed");
+        } else if (idx < 3 && wtPrice.classList.contains("is-fixed")) {
+          wtPrice.classList.remove("is-fixed");
+        }
+      }
     }
     function wtSyncLabel(){
       if (!wtLabel) return;
@@ -1155,6 +1177,7 @@ details.service summary{transition:background-color .15s ease-out}
       wtSteps.forEach(function(li){ li.classList.add("is-done"); });
       if (wtBar) wtBar.style.transform = "scaleX(1)";
       if (wtRuntime) wtRuntime.textContent = "Static summary under reduced motion. Press Play to step through the text.";
+      if (wtPrice) wtPrice.classList.add("is-fixed");
     } else {
       if (wtCaption) wtCaption.textContent = "Press Play to run the simulated flow.";
       if ("IntersectionObserver" in window) {
